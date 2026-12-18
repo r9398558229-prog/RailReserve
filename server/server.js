@@ -1,4 +1,3 @@
-require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
@@ -61,21 +60,18 @@ app.get("/api/health", (req, res) => {
 // Server port
 const PORT = process.env.PORT || 5000;
 
-// Start server
-const startServer = async () => {
-  try {
-    await connectDB();
-
-    app.listen(PORT, () => {
-      console.log("--------------------------------");
-      console.log("RailReserve Backend Started!");
-      console.log(`Server Port: ${PORT}`);
-      console.log("--------------------------------");
+if (require.main === module) {
+  connectDB()
+    .then(() => {
+      app.listen(PORT, () => {
+        console.log(`RailReserve Backend running on port ${PORT}`);
+      });
+    })
+    .catch((error) => {
+      console.error("Server startup failed:", error.message);
+      process.exit(1);
     });
-  } catch (error) {
-    console.error("Server startup failed:", error.message);
-    process.exit(1);
-  }
-};
+}
 
-startServer();
+module.exports = app;
+
